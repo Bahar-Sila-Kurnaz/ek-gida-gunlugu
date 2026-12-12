@@ -113,7 +113,9 @@ export function analizEt(metin, ay, alerjiler = []) {
   const uyarilar = [], malzeme = {}, taninmayan = [], anlasilan = [];
   for (const ifade of bolumle(metin)) {
     const e = coz(ifade);
-    taninmayan.push(...e.taninmayan);
+    // Uyarıda kelime yazıldığı gibi (Türkçe harfleriyle) gösterilir.
+    const asil = ifade.toLocaleLowerCase("tr").split(/[^a-zçğıöşüâîû]+/);
+    taninmayan.push(...e.taninmayan.map((t) => asil.find((a) => sade(a) === t) || t));
     e.bulunan.forEach((s, sira) => {
       const adlar = [s.anahtar, sade(s.besin?.ad || "")];
       for (const k of KURALLAR) {

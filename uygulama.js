@@ -1,5 +1,5 @@
 import { yas, evre } from "./yas.js";
-import { TARIFLER, BESINLER } from "./veri.js";
+import { KURALLAR, TARIFLER, BESINLER } from "./veri.js";
 import { analizEt, tarifOner, makro, sevme } from "./analiz.js";
 
 const $ = (s) => document.querySelector(s);
@@ -101,19 +101,18 @@ function tarifCiz() {
 $("#analizForm").addEventListener("submit", (olay) => {
   olay.preventDefault();
   const a = analizEt($("#analizMetin").value, ayNo());
-  const baslik = { "uygun": "✅ Yaşına uygun görünüyor", "dikkat": "⚠️ Dikkatle verilebilir", "uygun-degil": "⛔ Uygun değil", "belirsiz": "❔ Karar veremiyorum" }[a.sonuc];
-  const kart = kutu(`kart sonuc ${a.sonuc}`, el("h2", baslik));
+  const kart = kutu("kart");
   if (a.anlasilan.length) {
     const liste = el("ul");
     liste.append(...a.anlasilan.map((x) => el("li", x.duzeltme ? `Yazım düzeltmesi: ${x.duzeltme}` : `${x.ad}: ${sayi(x.miktar)} ${x.birim} (≈ ${sayi(x.gram)} g)`)));
     kart.append(el("b", "Anladıklarım"), liste);
   }
   for (const u of a.uyarilar) kart.append(el("p", `${u.baslik}: ${u.neden}`, u.durum));
-  if (a.taninmayan.length) kart.append(el("p", `Tanımadığım kelimeler: ${a.taninmayan.join(", ")}. Bunları doktorunuza ya da güvenilir bir kaynağa sorun.`));
+  if (a.taninmayan.length) kart.append(el("p", `Toplama dahil edilemeyen: ${a.taninmayan.join(", ")}`, "dikkat"));
   if (Object.keys(a.malzeme).length) {
-    kart.append(el("p", makroYazi(a.makro), "makroYazi"));
+    kart.append(el("b", "Toplam besin değerleri"), el("p", makroYazi(a.makro), "makroYazi"));
     kart.append(el("p", "Gramlar ve besin değerleri yaklaşıktır.", "not"), sevmeYazi(a.malzeme));
-    if (a.sonuc === "uygun" || a.sonuc === "dikkat") kart.append(dugme("Bunu yedirdim", () => { ogunEkle($("#analizMetin").value.slice(0, 60), a.makro); alert("Kayıtlara eklendi."); }));
+    kart.append(dugme("Bunu yedirdim", () => { ogunEkle($("#analizMetin").value.slice(0, 60), a.makro); alert("Kayıtlara eklendi."); }));
   }
   $("#analizSonuc").replaceChildren(kart);
 });
@@ -140,10 +139,11 @@ $("#profilForm").addEventListener("submit", (olay) => {
   git("ozet");
 });
 
-// Verilmesi uygun olmayanlar puanlama listesine alınmaz.
+// Verilmesi uygun olmayanlar ve bebeğe puanlatılmayacak ürünler listeye alınmaz.
+const PUANSIZ = new Set(KURALLAR.filter((k) => ["Bal", "Tuz", "İlave şeker", "Meyve suyu", "Çay/kahve", "Çikolata/gazlı içecek", "İşlenmiş gıda"].includes(k.ad)).flatMap((k) => k.terimler));
 function sevgiCiz() {
   const aranan = $("#sevgiAra").value.trim().toLocaleLowerCase("tr");
-  const liste = BESINLER.filter((b) => !["su", "anne sütü", "mama"].includes(b.ad) && b.ad.includes(aranan)
+  const liste = BESINLER.filter((b) => !["su", "anne sütü", "mama"].includes(b.ad) && !PUANSIZ.has(b.ad) && b.ad.includes(aranan)
     && analizEt(b.ad, Math.max(6, ayNo())).sonuc !== "uygun-degil")
     .sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   $("#sevgiListe").replaceChildren(...liste.map((b) => {

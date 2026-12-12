@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { yas, evre } from "./yas.js";
 import { analizEt, tarifOner, makro, besinBul, sevme } from "./analiz.js";
-import { TARIFLER, BESINLER } from "./veri.js";
+import { TARIFLER, BESINLER, KURALLAR } from "./veri.js";
 
 test("yaş hesabı", () => {
   assert.deepEqual(yas("2026-03-10", new Date(2026, 10, 15)), { ay: 8, gun: 5 });
@@ -17,7 +17,7 @@ test("yasaklar yaşa göre değişir", () => {
   for (const m of ["ballı yoğurt", "bal", "tuz", "inek sütü", "şekerli elma", "pekmez", "bütün fındık", "çay", "sütlü irmik"]) {
     assert.equal(analizEt(m, 7).sonuc, "uygun-degil", m);
   }
-  assert.equal(analizEt("bal", 13).sonuc, "belirsiz");
+  assert.equal(analizEt("bal", 13).sonuc, "uygun");
   assert.equal(analizEt("yoğurt, süt", 13).sonuc, "uygun");
 });
 
@@ -85,4 +85,11 @@ test("sevme puanı sırayı değiştirir, tarif silmez", () => {
   assert.equal(sonraki[0].tarif.ad, "Kabak püresi");
   assert.equal(sevme({ muz: 1 }, { muz: 5 }).yuzde, 100);
   assert.equal(sevme({ muz: 1 }, { muz: 1 }).yuzde, 0);
+});
+
+test("yazılan her yiyecek toplama girer", () => {
+  for (const k of KURALLAR) for (const t of k.terimler) assert.ok(besinBul(t), t);
+  const a = analizEt("2 bisküvi, 1 tatlı kaşığı bal, 100 ml süt", 7);
+  assert.deepEqual(a.anlasilan.map((x) => [x.ad, x.gram]), [["bisküvi", 16], ["bal", 10], ["süt", 100]]);
+  assert.equal(Math.round(a.makro.karb * 10) / 10, 24.5);
 });

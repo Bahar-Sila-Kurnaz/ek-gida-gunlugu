@@ -8,7 +8,7 @@ Bebeğin doğum tarihine göre güncellenen ek gıda planlama ve takip uygulamas
 - Yaşa göre kıvam, öğün sayısı, porsiyon ve yasaklı besinler
 - Anne sütü ve ek gıda için protein, yağ, karbonhidrat özeti
 - Tarifler ve eldeki malzemeye göre öneri
-- Miktarlı serbest metinle yemek uygunluk kontrolü (miktar yazılmazsa 1 tane)
+- Miktarlı serbest metinle yemek kontrolü: uyarılar ve toplam besin değerleri (miktar yazılmazsa 1 tane)
 - 1-5 sevme puanı ve tariflerde tahmini beğenme yüzdesi
 
 Veriler yalnızca cihazda saklanır.

@@ -18,7 +18,6 @@ ul { padding-left: 1.1rem; } li button { min-height: 32px; margin: 0 0 0 .6rem; 
 .makroYazi { font-weight: 600; color: #4f7a40; }
 .acil { border: 2px solid #c62828; }
 .yasak { color: #b3261e; font-weight: 600; } .dikkat { color: #8a5a00; }
-.sonuc { border-left: 8px solid #999; } .sonuc.uygun { border-color: #5f8d4e; } .sonuc.dikkat { border-color: #e0a100; } .sonuc.uygun-degil { border-color: #b3261e; }
 nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: #fff; border-top: 1px solid #f0dccb; padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom)); }
 nav button { flex: 1; max-width: 120px; margin: 0; padding: .3rem; background: transparent; color: #7d5f50; border-radius: 12px; font-size: 1.3rem; }
 nav span { display: block; font-size: .72rem; }
