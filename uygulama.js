@@ -201,6 +201,13 @@ $("#sevgiAra").addEventListener("input", sevgiCiz);
 $("#kivam").addEventListener("change", tarifCiz);
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => git(b.dataset.sayfa)));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ciz(); });
+// Sayfa açıkken gece yarısı geçilirse yeni güne geç.
+let sonGun = gunAnahtari();
+setInterval(() => {
+  if (gunAnahtari() === sonGun) return;
+  sonGun = gunAnahtari();
+  ciz();
+}, 30000);
 ciz();
 git("ozet");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
