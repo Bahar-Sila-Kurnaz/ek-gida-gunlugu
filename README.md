@@ -9,7 +9,6 @@ Bebeğin doğum tarihine göre güncellenen ek gıda planlama ve takip uygulamas
 - Anne sütü ve ek gıda için protein, yağ, karbonhidrat özeti
 - Tarifler ve eldeki malzemeye göre öneri
 - Kural tabanlı yemek uygunluk kontrolü
-- Yeni besin ve alerji takibi
 
 Veriler yalnızca cihazda saklanır.
 

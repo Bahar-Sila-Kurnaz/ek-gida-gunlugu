@@ -1,10 +1,10 @@
 import { yas, evre } from "./yas.js";
-import { BESINLER, TARIFLER } from "./veri.js";
+import { TARIFLER } from "./veri.js";
 import { analizEt, tarifOner, makro } from "./analiz.js";
 
 const $ = (s) => document.querySelector(s);
 const ANAHTAR = "ek-gida-v1";
-const bos = () => ({ profil: null, gunluk: [], denemeler: [] });
+const bos = () => ({ profil: null, gunluk: [] });
 
 function oku() {
   try { return { ...bos(), ...JSON.parse(localStorage.getItem(ANAHTAR)) }; } catch { return bos(); }
@@ -32,7 +32,6 @@ function dugme(metin, tikla) {
 const sayi = (n) => n.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
 const gunAnahtari = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 const ayNo = () => (veri.profil ? yas(veri.profil.dogum).ay : 0);
-const alerjiler = () => veri.denemeler.filter((d) => d.tepki === "alerji").map((d) => d.besin);
 const makroYazi = (m) => `Protein ${sayi(m.protein)} g · Yağ ${sayi(m.yag)} g · Karbonhidrat ${sayi(m.karb)} g`;
 
 function ogunEkle(ad, m) {
@@ -70,7 +69,7 @@ function ozetCiz() {
 
 function tarifKart({ tarif, eksik }) {
   const carpan = evre(ayNo()).carpan;
-  const a = analizEt(Object.keys(tarif.malzeme).join(", "), ayNo(), alerjiler());
+  const a = analizEt(Object.keys(tarif.malzeme).join(", "), ayNo());
   if (a.sonuc === "uygun-degil") return null;
   const m = makro(tarif.malzeme, carpan);
   const liste = el("ul");
@@ -93,7 +92,7 @@ function tarifCiz() {
 
 $("#analizForm").addEventListener("submit", (olay) => {
   olay.preventDefault();
-  const a = analizEt($("#analizMetin").value, ayNo(), alerjiler());
+  const a = analizEt($("#analizMetin").value, ayNo());
   const baslik = { "uygun": "✅ Yaşına uygun görünüyor", "dikkat": "⚠️ Dikkatle verilebilir", "uygun-degil": "⛔ Uygun değil", "belirsiz": "❔ Karar veremiyorum" }[a.sonuc];
   const kart = kutu(`kart sonuc ${a.sonuc}`, el("h2", baslik));
   for (const u of a.uyarilar) kart.append(el("p", `${u.baslik}: ${u.neden}`, u.durum));
@@ -104,39 +103,6 @@ $("#analizForm").addEventListener("submit", (olay) => {
     if (a.sonuc === "uygun" || a.sonuc === "dikkat") kart.append(dugme("Bunu yedirdim", () => { ogunEkle($("#analizMetin").value.slice(0, 60), a.makro); alert("Kayıtlara eklendi."); }));
   }
   $("#analizSonuc").replaceChildren(kart);
-});
-
-function denemeCiz() {
-  const bugun = new Date(`${gunAnahtari()}T12:00`);
-  $("#denemeler").replaceChildren(...[...veri.denemeler].reverse().map((d) => {
-    const gecen = Math.round((bugun - new Date(`${d.tarih}T12:00`)) / 86400000) + 1;
-    const durum = gecen > d.sure ? `${d.sure} günlük takip tamamlandı` : gecen < 1 ? "Henüz başlamadı" : `${d.sure} günün ${gecen}. günü`;
-    const secim = el("select"), not = el("input");
-    for (const [v, y] of [["", "Tepki seçin"], ["sevdi", "😋 Sevdi"], ["sevmedi", "😕 Sevmedi"], ["alerji", "🚨 Alerji belirtisi"]]) {
-      const o = el("option", y); o.value = v; secim.append(o);
-    }
-    secim.value = d.tepki || "";
-    secim.setAttribute("aria-label", `${d.besin} tepkisi`);
-    secim.addEventListener("change", () => { d.tepki = secim.value; kaydet(); ciz(); });
-    not.value = d.not || "";
-    not.placeholder = "Not (döküntü, gaz, kabızlık...)";
-    not.addEventListener("change", () => { d.not = not.value; kaydet(); });
-    const kart = kutu("kart", el("h2", d.besin), el("p", `${d.tarih.split("-").reverse().join(".")} · ${durum}`), secim, not,
-      dugme("Kaydı sil", () => { if (confirm(`${d.besin} kaydı silinsin mi?`)) { veri.denemeler.splice(veri.denemeler.indexOf(d), 1); kaydet(); ciz(); } }));
-    if (d.tepki === "alerji") kart.append(el("p", "Bu besini vermeyi bırakın ve çocuk doktorunuza danışın.", "yasak"));
-    return kart;
-  }));
-}
-
-$("#denemeForm").addEventListener("submit", (olay) => {
-  olay.preventDefault();
-  const f = olay.target, besin = f.besin.value;
-  const aktif = veri.denemeler.find((d) => (new Date(`${f.tarih.value}T12:00`) - new Date(`${d.tarih}T12:00`)) / 86400000 < d.sure && d.tarih <= f.tarih.value);
-  if (aktif && !confirm(`${aktif.besin} takibi henüz bitmedi. Yine de ${besin} eklensin mi?`)) return;
-  if (alerjiler().includes(besin) && !confirm("Bu besinde alerji kaydı var. Doktorunuza danışmadan vermeyin. Yine de eklensin mi?")) return;
-  veri.denemeler.push({ besin, tarih: f.tarih.value, sure: Number(f.sure.value), tepki: "", not: "" });
-  kaydet();
-  ciz();
 });
 
 $("#emzirmeForm").addEventListener("submit", (olay) => {
@@ -152,30 +118,14 @@ $("#emzirmeForm").addEventListener("submit", (olay) => {
 $("#profilForm").addEventListener("submit", (olay) => {
   olay.preventDefault();
   const f = olay.target;
-  if (f.dogum.value > gunAnahtari()) return alert("Doğum tarihi gelecekte olamaz.");
-  veri.profil = { ad: f.ad.value.trim(), dogum: f.dogum.value };
+  const dogum = `${f.yil.value}-${f.ay.value.padStart(2, "0")}-${f.gun.value.padStart(2, "0")}`;
+  const t = new Date(`${dogum}T12:00`);
+  if (t.getDate() !== Number(f.gun.value)) return alert("Seçtiğiniz ayda böyle bir gün yok.");
+  if (dogum > gunAnahtari()) return alert("Doğum tarihi gelecekte olamaz.");
+  veri.profil = { ad: f.ad.value.trim(), dogum };
   kaydet();
   ciz();
   git("ozet");
-});
-
-$("#yedekAl").addEventListener("click", () => {
-  const a = el("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(veri)], { type: "application/json" }));
-  a.download = `ek-gida-yedek-${gunAnahtari()}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-});
-$("#yedekYukle").addEventListener("change", async (olay) => {
-  try {
-    const y = JSON.parse(await olay.target.files[0].text());
-    if (!y.profil?.dogum || !Array.isArray(y.gunluk) || !Array.isArray(y.denemeler)) throw new Error("biçim");
-    if (!confirm("Mevcut kayıtların yerine yedek yüklensin mi?")) return;
-    veri = { ...bos(), ...y };
-    kaydet();
-    ciz();
-  } catch { alert("Bu dosya geçerli bir yedek değil."); }
-  olay.target.value = "";
 });
 
 function git(sayfa) {
@@ -192,15 +142,24 @@ function ciz() {
   $("#baslik").textContent = `${veri.profil.ad} için Ek Gıda Günlüğü`;
   $("#yasYazi").textContent = `${y.ay} ay ${y.gun} günlük`;
   $("#profilForm").ad.value = veri.profil.ad;
-  $("#profilForm").dogum.value = veri.profil.dogum;
+  const [yil, ay, gun] = veri.profil.dogum.split("-").map(Number);
+  Object.entries({ gun, ay, yil }).forEach(([ad, deger]) => { $("#profilForm")[ad].value = deger; });
   ozetCiz();
   tarifCiz();
-  denemeCiz();
 }
 
 for (const k of [...new Set(TARIFLER.map((t) => t.kivam))]) $("#kivam").append(el("option", k));
-for (const b of BESINLER.filter((x) => !["su", "anne sütü"].includes(x.ad))) $("#denemeForm").besin.append(el("option", b.ad));
-$("#denemeForm").tarih.value = gunAnahtari();
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+function secenekler(ad, liste) {
+  $("#profilForm")[ad].append(...[["", "Seçin"], ...liste].map(([deger, yazi]) => {
+    const o = el("option", yazi);
+    o.value = deger;
+    return o;
+  }));
+}
+secenekler("gun", Array.from({ length: 31 }, (_, i) => [i + 1, String(i + 1)]));
+secenekler("ay", AYLAR.map((a, i) => [i + 1, a]));
+secenekler("yil", Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map((y) => [y, String(y)]));
 $("#eldeki").addEventListener("input", tarifCiz);
 $("#kivam").addEventListener("change", tarifCiz);
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => git(b.dataset.sayfa)));

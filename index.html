@@ -38,34 +38,23 @@
       <div id="analizSonuc" aria-live="polite"></div>
     </section>
 
-    <section id="denemeSayfa" class="sayfa" hidden>
-      <form class="kart" id="denemeForm"><h2>Yeni besin denemesi</h2>
-        <label>Besin<select name="besin" required></select></label>
-        <label>Başlangıç<input type="date" name="tarih" required></label>
-        <label>Takip süresi (gün)<input type="number" name="sure" min="1" max="7" value="3" required></label>
-        <button>Takibe başla</button></form>
-      <div class="kart acil">Nefes almada zorluk, dudak, dil ya da yüzde şişme, morarma veya aşırı halsizlik olursa <b>hemen 112'yi arayın.</b></div>
-      <div id="denemeler"></div>
-    </section>
-
     <section id="profilSayfa" class="sayfa" hidden>
       <form class="kart" id="profilForm"><h2>Bebek bilgileri</h2>
         <label>Adı<input name="ad" required maxlength="30"></label>
-        <label>Doğum tarihi<input type="date" name="dogum" required></label>
+        <fieldset><legend>Doğum tarihi</legend>
+          <label>Gün<select name="gun" required></select></label>
+          <label>Ay<select name="ay" required></select></label>
+          <label>Yıl<select name="yil" required></select></label>
+        </fieldset>
         <button>Kaydet</button>
         <p class="not">Bilgiler yalnızca bu telefonun tarayıcısında saklanır, hiçbir yere gönderilmez.</p></form>
-      <div class="kart"><h2>Yedek</h2>
-        <p class="not">Tarayıcı verileri silinirse kayıtlar kaybolur. Ara sıra yedek indirin.</p>
-        <button id="yedekAl" type="button">Yedeği indir</button>
-        <label>Yedekten geri yükle<input type="file" id="yedekYukle" accept=".json"></label></div>
-      <div class="kart not">Bu uygulama bilgilendirme amaçlıdır, doktorun yerini tutmaz. Alerji, egzama, büyüme ya da sağlık sorunu varsa çocuk doktorunuza danışın.</div>
+      <div class="kart not">Bu uygulama bilgilendirme amaçlıdır, doktorun yerini tutmaz. Alerji, egzama, büyüme ya da sağlık sorunu varsa çocuk doktorunuza danışın. Nefes almada zorluk, dudak, dil ya da yüzde şişme olursa <b>hemen 112'yi arayın.</b></div>
     </section>
   </main>
   <nav>
     <button data-sayfa="ozet">🏠<span>Özet</span></button>
     <button data-sayfa="tarifSayfa">🥕<span>Tarifler</span></button>
     <button data-sayfa="analizSayfa">🔍<span>Kontrol</span></button>
-    <button data-sayfa="denemeSayfa">🗓️<span>Deneme</span></button>
     <button data-sayfa="profilSayfa">👶<span>Profil</span></button>
   </nav>
   <script type="module" src="uygulama.js"></script>
