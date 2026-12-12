@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; form-action 'self'">
+  <meta name="theme-color" content="#d9643a">
+  <title>Ek Gıda Günlüğü</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="ikon.png">
+  <link rel="icon" href="ikon.png">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header><h1 id="baslik">Ek Gıda Günlüğü</h1><p id="yasYazi">Bebeğinizin bilgilerini girin</p></header>
+  <main>
+    <section id="ozet" class="sayfa">
+      <div class="kart" id="evreKart"></div>
+      <div class="kart"><h2>Bugünün dengesi</h2><div id="makrolar"></div>
+        <p class="not">Hedefler anne sütü dahil yaklaşık başvuru değerleridir. Anne sütü miktarı tahmindir. Hedefi doldurmak için bebeği zorlamayın.</p></div>
+      <form class="kart" id="emzirmeForm"><h2>Emzirme ekle</h2>
+        <label>Miktar (ml, bilmiyorsanız boş bırakın)<input type="number" name="ml" min="1" max="400" inputmode="numeric"></label>
+        <button>Emzirdim</button></form>
+      <div class="kart"><h2>Bugünkü kayıtlar</h2><ul id="gunluk"></ul></div>
+    </section>
+
+    <section id="tarifSayfa" class="sayfa" hidden>
+      <div class="kart"><h2>Elimdeki malzemelerle ne yapabilirim?</h2>
+        <input id="eldeki" placeholder="ör. havuç, patates, yoğurt">
+        <label>Kıvam<select id="kivam"><option value="">Hepsi</option></select></label></div>
+      <div id="tarifler"></div>
+    </section>
+
+    <section id="analizSayfa" class="sayfa" hidden>
+      <form class="kart" id="analizForm"><h2>Bu yemek uygun mu?</h2>
+        <textarea id="analizMetin" rows="4" placeholder="Her malzemeyi virgülle ayırın. ör. yoğurt 60 g, muz 30 g, bal" required></textarea>
+        <button>Kontrol et</button></form>
+      <div id="analizSonuc" aria-live="polite"></div>
+    </section>
+
+    <section id="denemeSayfa" class="sayfa" hidden>
+      <form class="kart" id="denemeForm"><h2>Yeni besin denemesi</h2>
+        <label>Besin<select name="besin" required></select></label>
+        <label>Başlangıç<input type="date" name="tarih" required></label>
+        <label>Takip süresi (gün)<input type="number" name="sure" min="1" max="7" value="3" required></label>
+        <button>Takibe başla</button></form>
+      <div class="kart acil">Nefes almada zorluk, dudak, dil ya da yüzde şişme, morarma veya aşırı halsizlik olursa <b>hemen 112'yi arayın.</b></div>
+      <div id="denemeler"></div>
+    </section>
+
+    <section id="profilSayfa" class="sayfa" hidden>
+      <form class="kart" id="profilForm"><h2>Bebek bilgileri</h2>
+        <label>Adı<input name="ad" required maxlength="30"></label>
+        <label>Doğum tarihi<input type="date" name="dogum" required></label>
+        <button>Kaydet</button>
+        <p class="not">Bilgiler yalnızca bu telefonun tarayıcısında saklanır, hiçbir yere gönderilmez.</p></form>
+      <div class="kart"><h2>Yedek</h2>
+        <p class="not">Tarayıcı verileri silinirse kayıtlar kaybolur. Ara sıra yedek indirin.</p>
+        <button id="yedekAl" type="button">Yedeği indir</button>
+        <label>Yedekten geri yükle<input type="file" id="yedekYukle" accept=".json"></label></div>
+      <div class="kart not">Bu uygulama bilgilendirme amaçlıdır, doktorun yerini tutmaz. Alerji, egzama, büyüme ya da sağlık sorunu varsa çocuk doktorunuza danışın.</div>
+    </section>
+  </main>
+  <nav>
+    <button data-sayfa="ozet">🏠<span>Özet</span></button>
+    <button data-sayfa="tarifSayfa">🥕<span>Tarifler</span></button>
+    <button data-sayfa="analizSayfa">🔍<span>Kontrol</span></button>
+    <button data-sayfa="denemeSayfa">🗓️<span>Deneme</span></button>
+    <button data-sayfa="profilSayfa">👶<span>Profil</span></button>
+  </nav>
+  <script type="module" src="uygulama.js"></script>
+</body>
+</html>

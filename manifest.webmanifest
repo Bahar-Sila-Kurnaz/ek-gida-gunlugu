@@ -1,0 +1,2 @@
+{ "name": "Ek Gıda Günlüğü", "short_name": "Ek Gıda", "start_url": "./", "display": "standalone", "lang": "tr",
+  "background_color": "#fdf6ee", "theme_color": "#d9643a", "icons": [{ "src": "ikon.png", "sizes": "512x512", "type": "image/png" }] }

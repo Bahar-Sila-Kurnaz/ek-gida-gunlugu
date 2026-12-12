@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #fdf6ee; color: #4a2e22; padding-bottom: 5.5rem; }
+header { background: linear-gradient(135deg, #d9643a, #e9935a); color: #fff; padding: 1.2rem 1rem; text-align: center; border-radius: 0 0 24px 24px; }
+h1 { margin: 0; font-size: 1.35rem; } header p { margin: .3rem 0 0; }
+h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
+main { max-width: 620px; margin: auto; padding: .8rem; }
+.kart { background: #fff; border-radius: 18px; padding: 1rem; margin-bottom: .8rem; box-shadow: 0 2px 10px #7a3e1a14; }
+label { display: block; margin: .6rem 0; font-size: .9rem; }
+input, select, textarea { display: block; width: 100%; font: inherit; padding: .7rem; margin-top: .3rem; border: 2px solid #f0dccb; border-radius: 12px; background: #fffdfb; color: inherit; }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: .5rem 1.1rem; margin-top: .5rem; border: 0; border-radius: 999px; background: #c2532b; color: #fff; cursor: pointer; }
+.satir { display: flex; justify-content: space-between; gap: 1rem; margin: .35rem 0; } .satir span { text-align: right; }
+.makro { margin-bottom: .8rem; }
+.cubuk { display: flex; height: .8rem; background: #f6e7da; border-radius: 8px; overflow: hidden; }
+.cubuk .sut { background: #f2b705; } .cubuk .ek { background: #5f8d4e; }
+small, .not { font-size: .82rem; color: #7d5f50; }
+ul { padding-left: 1.1rem; } li button { min-height: 32px; margin: 0 0 0 .6rem; padding: 0 .7rem; background: #f0dccb; color: #4a2e22; }
+.makroYazi { font-weight: 600; color: #4f7a40; }
+.acil { border: 2px solid #c62828; }
+.yasak { color: #b3261e; font-weight: 600; } .dikkat { color: #8a5a00; }
+.sonuc { border-left: 8px solid #999; } .sonuc.uygun { border-color: #5f8d4e; } .sonuc.dikkat { border-color: #e0a100; } .sonuc.uygun-degil { border-color: #b3261e; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; background: #fff; border-top: 1px solid #f0dccb; padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom)); }
+nav button { flex: 1; max-width: 120px; margin: 0; padding: .3rem; background: transparent; color: #7d5f50; border-radius: 12px; font-size: 1.3rem; }
+nav span { display: block; font-size: .72rem; }
+nav button.secili { background: #fbe6d8; color: #a8431f; }
