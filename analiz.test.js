@@ -93,3 +93,13 @@ test("yazılan her yiyecek toplama girer", () => {
   assert.deepEqual(a.anlasilan.map((x) => [x.ad, x.gram]), [["bisküvi", 16], ["bal", 10], ["süt", 100]]);
   assert.equal(Math.round(a.makro.karb * 10) / 10, 24.5);
 });
+
+test("toz ya da ezme yazılınca boğulma uyarısı çıkmaz", () => {
+  const bogulma = (m) => analizEt(m, 7).uyarilar.some((u) => u.baslik.startsWith("Boğulma"));
+  for (const m of ["1 toz ceviz", "ceviz tozu", "fıstık tozu", "toz halinde badem", "ceviz ezmesi", "üzüm ezmesi"]) {
+    assert.equal(bogulma(m), false, m);
+    assert.deepEqual(analizEt(m, 7).taninmayan, [], m);
+  }
+  for (const m of ["ceviz", "muz ezmesi ve ceviz", "toz şeker ve fındık", "toz ceviz, bütün ceviz"]) assert.equal(bogulma(m), true, m);
+  assert.ok(analizEt("toz ceviz", 7).uyarilar.some((u) => u.baslik.includes("alerjen")));
+});

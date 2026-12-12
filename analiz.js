@@ -20,7 +20,7 @@ function uyar(kelime, kok) {
 }
 
 const ATLA = kume("ve ile bir de da icin gibi olan adet tane yemek pure puresi puresinden corba corbasi ezme ezmesi lapa lapasi salata salatasi " +
-  "haslanmis haslama pismis pisirilmis buharda firinda rendelenmis rende ezilmis dogranmis dilimlenmis soyulmus yikanmis ogutulmus toz " +
+  "tozu halinde haslanmis haslama pismis pisirilmis buharda firinda rendelenmis rende ezilmis dogranmis dilimlenmis soyulmus yikanmis ogutulmus toz " +
   "taze olgun kuru orta boy sade sulu tuzsuz sekersiz yagsiz yagli tam butun organik ev yapimi yapimi ici yapacagim yapacagiz karisik karisimi yemegi mevsim");
 const SAYILAR = { bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yarim: 0.5, ceyrek: 0.25 };
 const BOYUT = { kucuk: 0.7, minik: 0.5, buyuk: 1.3, az: 0.5, biraz: 0.5 };
@@ -49,6 +49,13 @@ function yakin(a, b) {
   let i = 0;
   while (i < a.length && a[i] === b[i]) i += 1;
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+
+// Besinin hemen yanında "toz" ya da "ezme" yazıyorsa boğulma uyarısı gerekmez.
+const INCE = ["toz", "tozu", "ezme", "ezmesi"];
+function inceltilmis(k, s) {
+  const once = k[s.sira - 1] === "halinde" ? k[s.sira - 2] : k[s.sira - 1];
+  return once === "toz" || (k[s.sira - 1] === "halinde" && once === "ezme") || INCE.includes(k[s.sira + s.k.length]);
 }
 
 // Virgülle ayrılmış tek bir ifadeyi okur: miktar, birim, boyut ve besin.
@@ -86,7 +93,7 @@ export function coz(ifade) {
     if (s) { bulunan.push({ ...s, sira: i }); duzeltme.push(`"${x}" → ${s.t}`); } else taninmayan.push(x);
   });
   bulunan.sort((a, b) => a.sira - b.sira);
-  return { bulunan, taninmayan, duzeltme, birim, miktar, boyut };
+  return { k, bulunan, taninmayan, duzeltme, birim, miktar, boyut };
 }
 
 const bolumle = (metin) => metin.split(/[\n;+]|,(?!\d)|(?<!\d),/).map((s) => s.trim()).filter(Boolean);
@@ -119,6 +126,7 @@ export function analizEt(metin, ay, alerjiler = []) {
     e.bulunan.forEach((s, sira) => {
       const adlar = [s.anahtar, sade(s.besin?.ad || "")];
       for (const k of KURALLAR) {
+        if (k.ad === "Boğulma riski" && inceltilmis(e.k, s)) continue;
         if (ay >= k.alt && ay < k.ust && k.terimler.some((t) => adlar.includes(sade(t)))) uyarilar.push({ durum: k.durum, baslik: `${k.ad} (${s.t})`, neden: k.neden });
       }
       const alerjen = s.besin?.alerjen || ALERJENLI[s.t];
