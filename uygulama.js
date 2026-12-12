@@ -46,6 +46,8 @@ function ozetCiz() {
     ["Kıvam", e.kivam], ["Öğün", e.ogun], ["Porsiyon", e.porsiyon], ["İpucu", e.ipucu],
   ].map(([a, b]) => kutu("satir", el("b", a), el("span", b))));
 
+  $("#sutNot").textContent = `Anne sütü tahmindir. Bu yaşta emzirme başına ${e.sutMl} ml sayılır.`;
+
   const sut = { protein: 0, yag: 0, karb: 0 }, ek = { protein: 0, yag: 0, karb: 0 };
   for (const k of bugun) for (const a of Object.keys(sut)) (k.tur === "sut" ? sut : ek)[a] += k.makro[a];
   $("#makrolar").replaceChildren(...[["protein", "Protein"], ["yag", "Yağ"], ["karb", "Karbonhidrat"]].map(([a, ad]) => {
@@ -107,10 +109,9 @@ $("#analizForm").addEventListener("submit", (olay) => {
 
 $("#emzirmeForm").addEventListener("submit", (olay) => {
   olay.preventDefault();
-  const ml = Number(olay.target.ml.value) || evre(ayNo()).sutMl;
+  const ml = evre(ayNo()).sutMl;
   veri.gunluk.push({ gun: gunAnahtari(), saat: new Date().toTimeString().slice(0, 5), tur: "sut",
-    ad: `Emzirme (${olay.target.ml.value ? "" : "tahmini "}${ml} ml)`, makro: makro({ "anne sütü": ml }) });
-  olay.target.reset();
+    ad: `Emzirme (tahmini ${ml} ml)`, makro: makro({ "anne sütü": ml }) });
   kaydet();
   ciz();
 });

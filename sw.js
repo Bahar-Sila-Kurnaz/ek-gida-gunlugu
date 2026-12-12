@@ -1,5 +1,5 @@
 // Önce ağdan alır (güncellemeler hemen gelsin), internet yoksa önbellekten sunar.
-const AD = "ek-gida-2";
+const AD = "ek-gida-3";
 const DOSYALAR = ["./", "index.html", "stil.css", "uygulama.js", "yas.js", "veri.js", "analiz.js", "manifest.webmanifest", "ikon.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(AD).then((c) => c.addAll(DOSYALAR)).then(() => self.skipWaiting())));
 self.addEventListener("fetch", (e) => {
