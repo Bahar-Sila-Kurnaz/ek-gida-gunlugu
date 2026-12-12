@@ -33,9 +33,17 @@
 
     <section id="analizSayfa" class="sayfa" hidden>
       <form class="kart" id="analizForm"><h2>Bu yemek uygun mu?</h2>
-        <textarea id="analizMetin" rows="4" placeholder="Her malzemeyi virgülle ayırın. ör. yoğurt 60 g, muz 30 g, bal" required></textarea>
+        <textarea id="analizMetin" rows="4" placeholder="Her besini virgülle ayırın. ör. 2 yemek kaşığı yoğurt, yarım muz, trabzon hurması" required></textarea>
+        <p class="not">Miktar yazmazsanız 1 tane sayılır.</p>
         <button>Kontrol et</button></form>
       <div id="analizSonuc" aria-live="polite"></div>
+    </section>
+
+    <section id="sevgiSayfa" class="sayfa" hidden>
+      <div class="kart"><h2>Neleri seviyor?</h2>
+        <p class="not">1: hiç sevmiyor, 5: çok seviyor. Tarifler bu puanlara göre sıralanır, hiçbiri gizlenmez. Aynı puana tekrar basarsanız silinir.</p>
+        <input id="sevgiAra" type="search" placeholder="Besin ara" aria-label="Besin ara"></div>
+      <div id="sevgiListe" class="kart"></div>
     </section>
 
     <section id="profilSayfa" class="sayfa" hidden>
@@ -55,6 +63,7 @@
     <button data-sayfa="ozet">🏠<span>Özet</span></button>
     <button data-sayfa="tarifSayfa">🥕<span>Tarifler</span></button>
     <button data-sayfa="analizSayfa">🔍<span>Kontrol</span></button>
+    <button data-sayfa="sevgiSayfa">❤️<span>Sevdikleri</span></button>
     <button data-sayfa="profilSayfa">👶<span>Profil</span></button>
   </nav>
   <script type="module" src="uygulama.js"></script>

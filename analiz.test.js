@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { yas, evre } from "./yas.js";
-import { analizEt, tarifOner, makro, besinBul } from "./analiz.js";
+import { analizEt, tarifOner, makro, besinBul, sevme } from "./analiz.js";
 import { TARIFLER, BESINLER } from "./veri.js";
 
 test("yaş hesabı", () => {
@@ -29,7 +29,7 @@ test("benzer adlar yanlış alarm vermez", () => {
 });
 
 test("tanınmayan malzeme uygun sayılmaz, alerji kaydı engeller", () => {
-  assert.equal(analizEt("havuç, kereviz", 7).sonuc, "belirsiz");
+  assert.equal(analizEt("havuç, kuşkonmaz", 7).sonuc, "belirsiz");
   assert.equal(analizEt("yumurta", 7, ["yumurta"]).sonuc, "uygun-degil");
   assert.equal(analizEt("havuç", 4).sonuc, "uygun-degil");
 });
@@ -46,4 +46,43 @@ test("tarifler yaşa ve malzemeye uygun", () => {
   for (const t of TARIFLER) for (const m of Object.keys(t.malzeme)) assert.ok(BESINLER.some((b) => b.ad === m), m);
   for (const t of TARIFLER) assert.notEqual(analizEt(Object.keys(t.malzeme).join(", "), t.ay).sonuc, "uygun-degil", t.ad);
   assert.equal(besinBul("mercimek").ad, "kırmızı mercimek");
+});
+
+const ozet = (m) => analizEt(m, 7).anlasilan.map((x) => [x.ad, x.miktar, x.birim, x.gram]);
+
+test("Türkçe karaktersiz yazım ve trabzon hurması", () => {
+  const a = analizEt("yogurt, trabzon hurması, tahin", 7);
+  assert.deepEqual([a.sonuc, a.taninmayan], ["uygun", []]);
+  assert.deepEqual(Object.keys(a.malzeme), ["yoğurt", "trabzon hurması", "tahin"]);
+});
+
+test("miktar ve birimler; yazılmazsa 1 tane", () => {
+  assert.deepEqual(ozet("muz"), [["muz", 1, "tane", 100]]);
+  assert.deepEqual(ozet("2 yemek kaşığı yoğurt"), [["yoğurt", 2, "yemek kaşığı", 30]]);
+  assert.deepEqual(ozet("yarım elma"), [["elma", 0.5, "tane", 75]]);
+  assert.deepEqual(ozet("1,5 muz, 1/2 avokado"), [["muz", 1.5, "tane", 150], ["avokado", 0.5, "tane", 75]]);
+  assert.deepEqual(ozet("bir çay kaşığı tahin"), [["tahin", 1, "çay kaşığı", 5]]);
+  assert.deepEqual(ozet("küçük boy bir havuç"), [["havuç", 1, "tane", 42]]);
+  assert.deepEqual(ozet("yoğurt 60g, yarım su bardağı kefir"), [["yoğurt", 60, "g", 60], ["kefir", 0.5, "su bardağı", 100]]);
+  assert.deepEqual(ozet("iki adet kayisi"), [["kayısı", 2, "tane", 70]]);
+});
+
+test("ekli yazımlar ve yazım hatası", () => {
+  assert.equal(analizEt("yoğurdu, ekmeği", 7).taninmayan.length, 0);
+  assert.equal(besinBul("brokolli").ad, "brokoli");
+  assert.equal(analizEt("çay kaşığı zeytinyağı", 7).sonuc, "uygun");
+  assert.equal(analizEt("bir bardak cay", 7).sonuc, "uygun-degil");
+});
+
+test("her besin kendi adıyla tanınır", () => {
+  for (const b of BESINLER.filter((x) => x.ad !== "su")) assert.equal(besinBul(b.ad)?.ad, b.ad, b.ad);
+});
+
+test("sevme puanı sırayı değiştirir, tarif silmez", () => {
+  const onceki = tarifOner(TARIFLER, "havuç, kabak", 7);
+  const sonraki = tarifOner(TARIFLER, "havuç, kabak", 7, { "kabak": 5, "havuç": 1 });
+  assert.equal(sonraki.length, onceki.length);
+  assert.equal(sonraki[0].tarif.ad, "Kabak püresi");
+  assert.equal(sevme({ muz: 1 }, { muz: 5 }).yuzde, 100);
+  assert.equal(sevme({ muz: 1 }, { muz: 1 }).yuzde, 0);
 });

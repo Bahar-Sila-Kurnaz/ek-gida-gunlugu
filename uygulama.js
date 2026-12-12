@@ -1,10 +1,10 @@
 import { yas, evre } from "./yas.js";
-import { TARIFLER } from "./veri.js";
-import { analizEt, tarifOner, makro } from "./analiz.js";
+import { TARIFLER, BESINLER } from "./veri.js";
+import { analizEt, tarifOner, makro, sevme } from "./analiz.js";
 
 const $ = (s) => document.querySelector(s);
 const ANAHTAR = "ek-gida-v1";
-const bos = () => ({ profil: null, gunluk: [] });
+const bos = () => ({ profil: null, gunluk: [], puanlar: {} });
 
 function oku() {
   try { return { ...bos(), ...JSON.parse(localStorage.getItem(ANAHTAR)) }; } catch { return bos(); }
@@ -69,6 +69,11 @@ function ozetCiz() {
   }));
 }
 
+function sevmeYazi(malzeme) {
+  const s = sevme(malzeme, veri.puanlar);
+  return el("p", s.puanli ? `❤️ Tahmini sevme: %${s.yuzde}` : "❤️ Henüz puan yok (Sevdikleri bölümünden işaretleyin)", "sevme");
+}
+
 function tarifKart({ tarif, eksik }) {
   const carpan = evre(ayNo()).carpan;
   const a = analizEt(Object.keys(tarif.malzeme).join(", "), ayNo());
@@ -76,7 +81,7 @@ function tarifKart({ tarif, eksik }) {
   const m = makro(tarif.malzeme, carpan);
   const liste = el("ul");
   liste.append(...Object.entries(tarif.malzeme).map(([ad, g]) => el("li", `${ad}: ${Math.round(g * carpan)} g`)));
-  const kart = kutu("kart", el("h2", tarif.ad), el("p", `${tarif.ay}+ ay · ${tarif.kivam}`, "not"), liste, el("p", tarif.yapilis), el("p", makroYazi(m), "makroYazi"));
+  const kart = kutu("kart", el("h2", tarif.ad), el("p", `${tarif.ay}+ ay · ${tarif.kivam}`, "not"), sevmeYazi(tarif.malzeme), liste, el("p", tarif.yapilis), el("p", makroYazi(m), "makroYazi"));
   if (eksik) kart.append(el("p", eksik.length ? `Eksik: ${eksik.join(", ")}` : "Tüm ana malzemeler elinizde ✓", "not"));
   for (const u of a.uyarilar) kart.append(el("p", `${u.baslik}. ${u.neden}`, "not"));
   kart.append(dugme("Bunu yedirdim", () => { ogunEkle(tarif.ad, m); alert("Bugünün kayıtlarına eklendi. Porsiyonun tamamını yemediyse hesap fazla görünür."); }));
@@ -85,7 +90,8 @@ function tarifKart({ tarif, eksik }) {
 
 function tarifCiz() {
   const ay = ayNo(), metin = $("#eldeki").value.trim(), kivam = $("#kivam").value;
-  const liste = (metin ? tarifOner(TARIFLER, metin, ay) : TARIFLER.filter((t) => t.ay <= ay).map((tarif) => ({ tarif })))
+  const yuzde = (x) => sevme(x.tarif.malzeme, veri.puanlar).yuzde;
+  const liste = (metin ? tarifOner(TARIFLER, metin, ay, veri.puanlar) : TARIFLER.filter((t) => t.ay <= ay).map((tarif) => ({ tarif })).sort((a, b) => yuzde(b) - yuzde(a)))
     .filter((x) => !kivam || x.tarif.kivam === kivam);
   const kartlar = liste.map(tarifKart).filter(Boolean);
   $("#tarifler").replaceChildren(...kartlar);
@@ -97,11 +103,16 @@ $("#analizForm").addEventListener("submit", (olay) => {
   const a = analizEt($("#analizMetin").value, ayNo());
   const baslik = { "uygun": "✅ Yaşına uygun görünüyor", "dikkat": "⚠️ Dikkatle verilebilir", "uygun-degil": "⛔ Uygun değil", "belirsiz": "❔ Karar veremiyorum" }[a.sonuc];
   const kart = kutu(`kart sonuc ${a.sonuc}`, el("h2", baslik));
+  if (a.anlasilan.length) {
+    const liste = el("ul");
+    liste.append(...a.anlasilan.map((x) => el("li", x.duzeltme ? `Yazım düzeltmesi: ${x.duzeltme}` : `${x.ad}: ${sayi(x.miktar)} ${x.birim} (≈ ${sayi(x.gram)} g)`)));
+    kart.append(el("b", "Anladıklarım"), liste);
+  }
   for (const u of a.uyarilar) kart.append(el("p", `${u.baslik}: ${u.neden}`, u.durum));
   if (a.taninmayan.length) kart.append(el("p", `Tanımadığım kelimeler: ${a.taninmayan.join(", ")}. Bunları doktorunuza ya da güvenilir bir kaynağa sorun.`));
   if (Object.keys(a.malzeme).length) {
     kart.append(el("p", makroYazi(a.makro), "makroYazi"));
-    if (a.miktarsiz.length) kart.append(el("p", `Miktar yazmadığınız için 30 g varsaydım: ${a.miktarsiz.join(", ")}`, "not"));
+    kart.append(el("p", "Gramlar ve besin değerleri yaklaşıktır.", "not"), sevmeYazi(a.malzeme));
     if (a.sonuc === "uygun" || a.sonuc === "dikkat") kart.append(dugme("Bunu yedirdim", () => { ogunEkle($("#analizMetin").value.slice(0, 60), a.makro); alert("Kayıtlara eklendi."); }));
   }
   $("#analizSonuc").replaceChildren(kart);
@@ -129,6 +140,29 @@ $("#profilForm").addEventListener("submit", (olay) => {
   git("ozet");
 });
 
+// Verilmesi uygun olmayanlar puanlama listesine alınmaz.
+function sevgiCiz() {
+  const aranan = $("#sevgiAra").value.trim().toLocaleLowerCase("tr");
+  const liste = BESINLER.filter((b) => !["su", "anne sütü", "mama"].includes(b.ad) && b.ad.includes(aranan)
+    && analizEt(b.ad, Math.max(6, ayNo())).sonuc !== "uygun-degil")
+    .sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  $("#sevgiListe").replaceChildren(...liste.map((b) => {
+    const puanlar = kutu("puanlar", ...[1, 2, 3, 4, 5].map((n) => {
+      const d = dugme(String(n), () => {
+        if (veri.puanlar[b.ad] === n) delete veri.puanlar[b.ad]; else veri.puanlar[b.ad] = n;
+        kaydet();
+        sevgiCiz();
+        tarifCiz();
+      });
+      d.setAttribute("aria-pressed", String(veri.puanlar[b.ad] === n));
+      d.setAttribute("aria-label", `${b.ad}: ${n} puan`);
+      return d;
+    }));
+    return kutu("sevgiSatir", el("span", b.ad), puanlar);
+  }));
+  if (!liste.length) $("#sevgiListe").append(el("p", "Bu adla bir besin bulunamadı."));
+}
+
 function git(sayfa) {
   if (!veri.profil) sayfa = "profilSayfa";
   document.querySelectorAll(".sayfa").forEach((s) => { s.hidden = s.id !== sayfa; });
@@ -147,6 +181,7 @@ function ciz() {
   Object.entries({ gun, ay, yil }).forEach(([ad, deger]) => { $("#profilForm")[ad].value = deger; });
   ozetCiz();
   tarifCiz();
+  sevgiCiz();
 }
 
 for (const k of [...new Set(TARIFLER.map((t) => t.kivam))]) $("#kivam").append(el("option", k));
@@ -162,6 +197,7 @@ secenekler("gun", Array.from({ length: 31 }, (_, i) => [i + 1, String(i + 1)]));
 secenekler("ay", AYLAR.map((a, i) => [i + 1, a]));
 secenekler("yil", Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map((y) => [y, String(y)]));
 $("#eldeki").addEventListener("input", tarifCiz);
+$("#sevgiAra").addEventListener("input", sevgiCiz);
 $("#kivam").addEventListener("change", tarifCiz);
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => git(b.dataset.sayfa)));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ciz(); });

@@ -27,3 +27,8 @@ fieldset { display: flex; gap: .5rem; border: 0; padding: 0; margin: .6rem 0; }
 legend { font-size: .9rem; padding: 0; }
 fieldset label { flex: 1; margin: .2rem 0; min-width: 0; }
 fieldset label:nth-of-type(2) { flex: 1.5; }
+.sevme { font-weight: 600; color: #b23a5b; margin: .3rem 0; }
+.sevgiSatir { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid #f6e7da; }
+.puanlar { display: flex; gap: .25rem; }
+.puanlar button { min-width: 40px; min-height: 40px; margin: 0; padding: 0; background: #f6e7da; color: #4a2e22; }
+.puanlar button[aria-pressed=true] { background: #c2532b; color: #fff; }
